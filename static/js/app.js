@@ -1,6 +1,4 @@
-const socket = io({
-    transports: ["polling"]
-});
+const socket = io();
 
 let isHost = false;
 let myPin = "";
