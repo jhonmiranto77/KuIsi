@@ -159,49 +159,39 @@ function renderQuestion() {
     }, 1000);
 }
 
+
 function submitAnswer(selectedIdx) {
     clearInterval(timerInterval);
+
     const currentQ = myQuestions[currentQuestionIndex];
     let scoreToAdd = 0;
 
-    
-if (selectedIdx === currentQ.answer) {
-    const elapsedSeconds = Math.min(
-        timeLimit,
-        (Date.now() - questionStartedAt) / 1000
-    );
+    if (selectedIdx === currentQ.answer) {
+        const elapsedSeconds = timeLimit - timeLeft;
 
-    const fullScoreWindow = 3;
-    const maxScore = 1000;
-    const minScore = 500;
+        if (elapsedSeconds <= 3) {
+            scoreToAdd = 1000;
+        } else {
+            const scoringDuration = Math.max(1, timeLimit - 3);
+            const remainingTime = Math.max(0, timeLimit - elapsedSeconds);
 
-    if (elapsedSeconds <= fullScoreWindow) {
-        scoreToAdd = maxScore;
-    } else {
-        const scoringDuration = Math.max(
-            1,
-            timeLimit - fullScoreWindow
-        );
+            scoreToAdd = Math.round(
+                500 + (500 * remainingTime / scoringDuration)
+            );
+        }
 
-        const remainingTime = Math.max(
-            0,
-            timeLimit - elapsedSeconds
-        );
+        myScore += scoreToAdd;
 
-        scoreToAdd = Math.round(
-            minScore +
-            (maxScore - minScore) *
-            (remainingTime / scoringDuration)
-        );
+        document.getElementById('player-score-display').innerText =
+            `Skor: ${myScore}`;
     }
 
-    myScore += scoreToAdd;
+    socket.emit('player_update_score', {
+        pin: myPin,
+        added_score: scoreToAdd,
+        is_done: false
+    });
 
-    document.getElementById('player-score-display').innerText =
-        `Skor: ${myScore}`;
-}
-
-    socket.emit('player_update_score', { pin: myPin, added_score: scoreToAdd, is_done: false });
     currentQuestionIndex++;
     renderQuestion();
 }
