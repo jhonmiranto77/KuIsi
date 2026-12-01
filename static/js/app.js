@@ -166,16 +166,25 @@ function submitAnswer(selectedIdx) {
     let scoreToAdd = 0;
 
     if (selectedIdx === currentQ.answer) {
-        const elapsedSeconds = (Date.now() - questionStartedAt) / 1000;
+        const elapsedMs = Math.max(
+            0,
+            Math.min(
+                Date.now() - questionStartedAt,
+                timeLimit * 1000
+            )
+        );
 
-        if (elapsedSeconds <= 3) {
+        if (elapsedMs <= 3000) {
             scoreToAdd = 1000;
         } else {
-            const scoringDuration = Math.max(1, timeLimit - 3);
-            const remainingTime = Math.max(0, timeLimit - elapsedSeconds);
+            const scoringDuration = (timeLimit - 3) * 1000;
+            const remainingTime = Math.max(
+                0,
+                (timeLimit * 1000) - elapsedMs
+            );
 
             scoreToAdd = Math.round(
-                500 + (500 * remainingTime / scoringDuration)
+                500 + 500 * (remainingTime / scoringDuration)
             );
         }
 
