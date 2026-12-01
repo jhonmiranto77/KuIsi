@@ -9,6 +9,7 @@ let myScore = 0;
 let timeLimit = 20;
 let timeLeft = 20;
 let timerInterval;
+let questionStartedAt = 0;
 
 function showScreen(screenId) {
     document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
@@ -144,6 +145,8 @@ function renderQuestion() {
     }
 
     timeLeft = timeLimit;
+    questionStartedAt = Date.now();
+    
     document.getElementById('timer-display').innerText = `${timeLeft}s`;
     clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -161,12 +164,42 @@ function submitAnswer(selectedIdx) {
     const currentQ = myQuestions[currentQuestionIndex];
     let scoreToAdd = 0;
 
-    if (selectedIdx === currentQ.answer) {
-        const timeRatio = timeLeft / timeLimit;
-        scoreToAdd = Math.round(500 + (500 * timeRatio));
-        myScore += scoreToAdd;
-        document.getElementById('player-score-display').innerText = `Skor: ${myScore}`;
+    
+if (selectedIdx === currentQ.answer) {
+    const elapsedSeconds = Math.min(
+        timeLimit,
+        (Date.now() - questionStartedAt) / 1000
+    );
+
+    const fullScoreWindow = 3;
+    const maxScore = 1000;
+    const minScore = 500;
+
+    if (elapsedSeconds <= fullScoreWindow) {
+        scoreToAdd = maxScore;
+    } else {
+        const scoringDuration = Math.max(
+            1,
+            timeLimit - fullScoreWindow
+        );
+
+        const remainingTime = Math.max(
+            0,
+            timeLimit - elapsedSeconds
+        );
+
+        scoreToAdd = Math.round(
+            minScore +
+            (maxScore - minScore) *
+            (remainingTime / scoringDuration)
+        );
     }
+
+    myScore += scoreToAdd;
+
+    document.getElementById('player-score-display').innerText =
+        `Skor: ${myScore}`;
+}
 
     socket.emit('player_update_score', { pin: myPin, added_score: scoreToAdd, is_done: false });
     currentQuestionIndex++;
