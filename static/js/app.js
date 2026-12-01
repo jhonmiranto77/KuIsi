@@ -159,7 +159,6 @@ function renderQuestion() {
     }, 1000);
 }
 
-
 function submitAnswer(selectedIdx) {
     clearInterval(timerInterval);
 
@@ -167,7 +166,7 @@ function submitAnswer(selectedIdx) {
     let scoreToAdd = 0;
 
     if (selectedIdx === currentQ.answer) {
-        const elapsedSeconds = timeLimit - timeLeft;
+        const elapsedSeconds = (Date.now() - questionStartedAt) / 1000;
 
         if (elapsedSeconds <= 3) {
             scoreToAdd = 1000;
